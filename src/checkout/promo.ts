@@ -6,7 +6,14 @@ const PROMO_PERCENT: Record<string, number> = {
 };
 
 export function applyPromo(cart: Cart, code: string): Cart {
-  const percent = PROMO_PERCENT[code.trim().toUpperCase()];
+  const normalized = code.trim().toUpperCase();
+  const percent = PROMO_PERCENT[normalized];
   if (percent === undefined) throw new Error(`Unknown promo code: ${code}`);
-  return { ...cart, discount: cart.discount + (subtotal(cart) * percent) / 100 };
+  const applied = cart.promoCodes ?? [];
+  if (applied.includes(normalized)) return cart;
+  return {
+    ...cart,
+    discount: cart.discount + (subtotal(cart) * percent) / 100,
+    promoCodes: [...applied, normalized],
+  };
 }
