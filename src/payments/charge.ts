@@ -1,4 +1,5 @@
 import type Stripe from "stripe";
+import { idempotencyOptions, type IdempotencyOptions } from "./idempotency.js";
 import { toMinorUnits, type Money } from "./money.js";
 
 export interface ChargeRequest {
@@ -15,7 +16,7 @@ export interface ChargeResult {
 /** The part of the Stripe client that charging needs. */
 export type PaymentGateway = {
   paymentIntents: {
-    create(params: Stripe.PaymentIntentCreateParams): Promise<ChargeResult>;
+    create(params: Stripe.PaymentIntentCreateParams, options: IdempotencyOptions): Promise<ChargeResult>;
   };
 };
 
@@ -26,6 +27,6 @@ export async function charge(gateway: PaymentGateway, request: ChargeRequest): P
     payment_method: request.paymentMethodId,
     confirm: true,
     metadata: { orderId: request.orderId },
-  });
+  }, idempotencyOptions("charge", `${request.orderId}:${request.paymentMethodId}`));
   return { id: intent.id, status: intent.status };
 }

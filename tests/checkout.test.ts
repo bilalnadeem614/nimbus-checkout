@@ -23,7 +23,16 @@ describe("checkout", () => {
     expect(result.status).toBe("succeeded");
     expect(gateway.paymentIntents.create).toHaveBeenCalledWith(
       expect.objectContaining({ amount: 2500, currency: "usd", payment_method: "pm_1" }),
+      { idempotencyKey: expect.any(String) },
     );
+  });
+
+  it("reuses the idempotency key when the same checkout is retried", async () => {
+    const gateway = fakeGateway();
+    await checkout(gateway, cart, "pm_1");
+    await checkout(gateway, cart, "pm_1");
+    const [first, second] = gateway.paymentIntents.create.mock.calls;
+    expect(second).toEqual(first);
   });
 
   it("rejects an empty cart without charging", async () => {
