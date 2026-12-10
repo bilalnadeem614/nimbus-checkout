@@ -10,6 +10,8 @@ export interface Cart {
   items: CartItem[];
   /** Total discount in major units. */
   discount: number;
+  /** Promo codes already applied, normalized to upper case. */
+  promoCodes?: string[];
 }
 
 export function subtotal(cart: Cart): number {
