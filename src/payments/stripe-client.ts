@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 
-export const STRIPE_API_VERSION = "2023-08-16";
+export const STRIPE_API_VERSION = "2023-10-16";
 
 export function createStripeClient(apiKey: string): Stripe {
   if (!apiKey) throw new Error("Stripe API key is required");
